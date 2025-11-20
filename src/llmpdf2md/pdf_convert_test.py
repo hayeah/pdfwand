@@ -218,8 +218,8 @@ class TestPdfConverter:
 class TestPageImage:
     """Tests for PageImage dataclass."""
 
-    def test_to_json_success(self):
-        """Test JSON serialization for successful page."""
+    def test_to_dict_success(self):
+        """Test dict serialization for successful page."""
         page = PageImage(
             page_number=1,
             image_path="/path/to/image.png",
@@ -228,16 +228,15 @@ class TestPageImage:
             file_size_bytes=100000,
         )
 
-        json_data = page.to_json()
+        json_data = page.to_dict()
 
         assert json_data["page_number"] == 1
         assert json_data["image_path"] == "/path/to/image.png"
         assert json_data["width"] == 1200
-        # No error field should be present or it should be None
-        assert "error" not in json_data or json_data.get("error") is None
+        assert json_data["error"] is None
 
-    def test_to_json_with_error(self):
-        """Test JSON serialization for failed page."""
+    def test_to_dict_with_error(self):
+        """Test dict serialization for failed page."""
         page = PageImage(
             page_number=1,
             image_path="",
@@ -247,18 +246,18 @@ class TestPageImage:
             error="Failed to render",
         )
 
-        json_data = page.to_json()
+        json_data = page.to_dict()
 
         assert json_data["page_number"] == 1
-        assert json_data["image_path"] is None
+        assert json_data["image_path"] == ""
         assert json_data["error"] == "Failed to render"
 
 
 class TestConvertResult:
     """Tests for ConvertResult dataclass."""
 
-    def test_to_json(self):
-        """Test JSON serialization."""
+    def test_to_dict(self):
+        """Test dict serialization."""
         result = ConvertResult(
             pdf_path="/path/to/file.pdf",
             output_dir="/path/to/output",
@@ -275,7 +274,7 @@ class TestConvertResult:
             ],
         )
 
-        json_data = result.to_json()
+        json_data = result.to_dict()
 
         assert json_data["pdf_path"] == "/path/to/file.pdf"
         assert json_data["format"] == "png"

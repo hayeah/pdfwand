@@ -8,9 +8,11 @@ from pathlib import Path
 import fitz  # PyMuPDF
 from PIL import Image
 
+from llmpdf2md.common import JsonMixin
+
 
 @dataclass
-class PageImage:
+class PageImage(JsonMixin):
     """Information about an extracted page image."""
 
     page_number: int
@@ -20,22 +22,9 @@ class PageImage:
     file_size_bytes: int
     error: str | None = None
 
-    def to_json(self) -> dict:
-        """Convert to JSON-serializable dict."""
-        result = {
-            "page_number": self.page_number,
-            "image_path": self.image_path if not self.error else None,
-            "width": self.width,
-            "height": self.height,
-            "file_size_bytes": self.file_size_bytes,
-        }
-        if self.error:
-            result["error"] = self.error
-        return result
-
 
 @dataclass
-class ConvertResult:
+class ConvertResult(JsonMixin):
     """Result of PDF to image conversion."""
 
     pdf_path: str
@@ -43,16 +32,6 @@ class ConvertResult:
     format: str
     dpi: int
     pages: list[PageImage]
-
-    def to_json(self) -> dict:
-        """Convert to JSON-serializable dict."""
-        return {
-            "pdf_path": self.pdf_path,
-            "output_dir": self.output_dir,
-            "format": self.format,
-            "dpi": self.dpi,
-            "pages": [page.to_json() for page in self.pages],
-        }
 
 
 class PageSpecParser:

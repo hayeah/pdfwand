@@ -1,6 +1,5 @@
 """CLI interface for llmpdf2md."""
 
-import json
 import sys
 from typing import Annotated
 
@@ -8,6 +7,7 @@ import typer
 
 from llmpdf2md import __version__
 from llmpdf2md.pdf_convert import convert_pages
+from llmpdf2md.pdf_images import pdf_images
 from llmpdf2md.pdf_info import pdf_info
 
 app = typer.Typer(
@@ -54,7 +54,7 @@ def info(
         info_result = pdf_info(pdf_path)
 
         if format == "json":
-            output = json.dumps(info_result.to_json(), indent=2)
+            output = info_result.to_json(indent=2)
             typer.echo(output)
         else:
             typer.echo(info_result.to_text())
@@ -75,6 +75,16 @@ def info(
     except Exception as e:
         typer.echo(f"Error: {e}", err=True)
         raise typer.Exit(code=1)
+
+
+@app.command()
+def images(
+    pdf_path: Annotated[str, typer.Argument(help="Path to the PDF file")],
+) -> None:
+    """List all images in a PDF with metadata (similar to pdfimages -list)."""
+    images_info = pdf_images(pdf_path)
+    output = images_info.to_json(indent=2)
+    typer.echo(output)
 
 
 @app.command()
@@ -113,7 +123,7 @@ def convert(
         )
 
         # Output JSON result
-        output = json.dumps(result.to_json(), indent=2)
+        output = result.to_json(indent=2)
         typer.echo(output)
 
         # Check for errors

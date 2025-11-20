@@ -6,6 +6,8 @@ from enum import Enum
 
 import fitz  # PyMuPDF
 
+from llmpdf2md.common import JsonMixin
+
 
 class DetectionMethod(str, Enum):
     """Method used to detect if PDF is scanned."""
@@ -17,7 +19,7 @@ class DetectionMethod(str, Enum):
 
 
 @dataclass
-class PageDimensions:
+class PageDimensions(JsonMixin):
     """PDF page dimensions."""
 
     width: float
@@ -26,7 +28,7 @@ class PageDimensions:
 
 
 @dataclass
-class PdfInfo:
+class PdfInfo(JsonMixin):
     """PDF metadata and scanned detection result."""
 
     path: str
@@ -36,22 +38,6 @@ class PdfInfo:
     text_coverage_percent: float
     page_dimensions: PageDimensions
     detection_method: DetectionMethod
-
-    def to_json(self) -> dict:
-        """Convert to JSON-serializable dict."""
-        return {
-            "path": self.path,
-            "total_pages": self.total_pages,
-            "is_scanned": self.is_scanned,
-            "has_text_layer": self.has_text_layer,
-            "text_coverage_percent": self.text_coverage_percent,
-            "page_dimensions": {
-                "width": self.page_dimensions.width,
-                "height": self.page_dimensions.height,
-                "unit": self.page_dimensions.unit,
-            },
-            "detection_method": self.detection_method.value,
-        }
 
     def to_text(self) -> str:
         """Convert to human-readable text format."""

@@ -120,8 +120,8 @@ class TestPdfInfoExtractor:
 class TestPdfInfo:
     """Tests for PdfInfo dataclass."""
 
-    def test_to_json(self):
-        """Test JSON serialization."""
+    def test_to_dict(self):
+        """Test dict serialization."""
         info = PdfInfo(
             path="/test/file.pdf",
             total_pages=10,
@@ -132,12 +132,12 @@ class TestPdfInfo:
             detection_method=DetectionMethod.NO_TEXT_FOUND,
         )
 
-        json_data = info.to_json()
+        json_data = info.to_dict()
 
         assert json_data["path"] == "/test/file.pdf"
         assert json_data["total_pages"] == 10
         assert json_data["is_scanned"] is True
-        assert json_data["detection_method"] == "no_text_found"
+        assert json_data["detection_method"] == DetectionMethod.NO_TEXT_FOUND
 
     @pytest.mark.parametrize(
         "is_scanned,detection_method,expected_desc",
