@@ -1,4 +1,4 @@
-# llmpdf2md
+# pdfwand
 
 Convert PDFs to Markdown using LLMs.
 
@@ -19,7 +19,7 @@ uv tool install -e .
 ## Usage
 
 ```bash
-llmpdf2md convert input.pdf -o output.md
+pdfwand convert input.pdf -o output.md
 ```
 
 ## Development

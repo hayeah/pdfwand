@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import fitz  # PyMuPDF
 
-from llmpdf2md.common import JsonMixin
+from pdfwand.common import JsonMixin
 
 
 @dataclass

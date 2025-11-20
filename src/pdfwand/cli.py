@@ -1,17 +1,17 @@
-"""CLI interface for llmpdf2md."""
+"""CLI interface for pdfwand."""
 
 import sys
 from typing import Annotated
 
 import typer
 
-from llmpdf2md import __version__
-from llmpdf2md.pdf_convert import convert_pages
-from llmpdf2md.pdf_images import pdf_images
-from llmpdf2md.pdf_info import pdf_info
+from pdfwand import __version__
+from pdfwand.pdf_convert import convert_pages
+from pdfwand.pdf_images import pdf_images
+from pdfwand.pdf_info import pdf_info
 
 app = typer.Typer(
-    name="llmpdf2md",
+    name="pdfwand",
     help="Convert PDFs to Markdown using LLMs",
     add_completion=False,
 )
@@ -20,7 +20,7 @@ app = typer.Typer(
 def version_callback(value: bool) -> None:
     """Print version and exit."""
     if value:
-        typer.echo(f"llmpdf2md version {__version__}")
+        typer.echo(f"pdfwand version {__version__}")
         raise typer.Exit()
 
 
@@ -37,7 +37,7 @@ def main(
         ),
     ] = False,
 ) -> None:
-    """llmpdf2md - Convert PDFs to Markdown using LLMs."""
+    """pdfwand - Convert PDFs to Markdown using LLMs."""
     pass
 
 

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from llmpdf2md.pdf_images import (
+from pdfwand.pdf_images import (
     ImageInfo,
     PdfImagesExtractor,
     PdfImagesInfo,

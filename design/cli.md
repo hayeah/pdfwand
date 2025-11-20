@@ -26,7 +26,7 @@ This design outlines the CLI tools needed to convert scanned PDFs to markdown us
          │ Uses tools:
          ▼
 ┌─────────────────────────────────────┐
-│    llmpdf2md CLI Tools              │
+│    pdfwand CLI Tools              │
 │  - info: PDF metadata & validation  │
 │  - convert: PDF pages → images      │
 └─────────────────────────────────────┘
@@ -34,12 +34,12 @@ This design outlines the CLI tools needed to convert scanned PDFs to markdown us
 
 ## CLI Commands
 
-### 1. `llmpdf2md info`
+### 1. `pdfwand info`
 
 Get PDF metadata and determine if it's a scanned PDF.
 
 ```bash
-llmpdf2md info <pdf_path> [--format json|text]
+pdfwand info <pdf_path> [--format json|text]
 ```
 
 **Parameters:**
@@ -81,12 +81,12 @@ PDF Information:
 
 ---
 
-### 2. `llmpdf2md convert`
+### 2. `pdfwand convert`
 
 Extract one or more pages as images.
 
 ```bash
-llmpdf2md convert <pdf_path> <page_spec> \
+pdfwand convert <pdf_path> <page_spec> \
   [--output-dir <dir>] \
   [--format <png|jpeg>] \
   [--dpi <dpi>] \
@@ -109,19 +109,19 @@ llmpdf2md convert <pdf_path> <page_spec> \
 **Page Specification Examples:**
 ```bash
 # Single page
-llmpdf2md convert "book.pdf" 9
+pdfwand convert "book.pdf" 9
 
 # Multiple pages
-llmpdf2md convert "book.pdf" 9,10,11
+pdfwand convert "book.pdf" 9,10,11
 
 # Range
-llmpdf2md convert "book.pdf" 9-15
+pdfwand convert "book.pdf" 9-15
 
 # Mixed
-llmpdf2md convert "book.pdf" 1,3,5-10,20
+pdfwand convert "book.pdf" 1,3,5-10,20
 
 # All pages
-llmpdf2md convert "book.pdf" all
+pdfwand convert "book.pdf" all
 ```
 
 **Output (JSON):**
@@ -242,7 +242,7 @@ provides a structured way to design buildings and spaces.
 ### Scanned PDF Validation
 
 ```bash
-$ llmpdf2md info "not-scanned.pdf"
+$ pdfwand info "not-scanned.pdf"
 Warning: This PDF appears to have a text layer (85% text coverage).
 This tool is designed for scanned PDFs. Consider using a different approach.
 ```
@@ -250,7 +250,7 @@ This tool is designed for scanned PDFs. Consider using a different approach.
 ### Missing Pages
 
 ```bash
-$ llmpdf2md convert file.pdf 1-500
+$ pdfwand convert file.pdf 1-500
 Error: PDF only has 250 pages. Page range exceeds document length.
 ```
 
@@ -303,17 +303,17 @@ dependencies = [
 
 # Agent workflow:
 # 1. Get PDF info
-llmpdf2md info "book.pdf"
+pdfwand info "book.pdf"
 
 # 2. Extract first page (defaults to book.pdf.images/ directory)
-llmpdf2md convert "book.pdf" 9
+pdfwand convert "book.pdf" 9
 # Creates: book.pdf.images/page_009.png
 
 # 3. Read image with vision, transcribe
 # 4. Check if chapter ended (no → continue)
 
 # 5. Extract next page
-llmpdf2md convert "book.pdf" 10
+pdfwand convert "book.pdf" 10
 # Creates: book.pdf.images/page_010.png
 
 # 6. Continue until chapter boundary detected
@@ -323,7 +323,7 @@ llmpdf2md convert "book.pdf" 10
 
 ```bash
 # Agent might extract several pages at once for efficiency
-llmpdf2md convert "book.pdf" 9-15
+pdfwand convert "book.pdf" 9-15
 # Creates: book.pdf.images/page_009.png through page_015.png
 
 # Then process each image sequentially
@@ -334,7 +334,7 @@ llmpdf2md convert "book.pdf" 9-15
 
 ```bash
 # Agent detects small text or diagrams, requests higher quality
-llmpdf2md convert "book.pdf" 42 --dpi 300
+pdfwand convert "book.pdf" 42 --dpi 300
 # Creates: book.pdf.images/page_042.png at 300 DPI
 ```
 
@@ -342,7 +342,7 @@ llmpdf2md convert "book.pdf" 42 --dpi 300
 
 ```bash
 # User wants to see what pages look like in a specific directory
-llmpdf2md convert "book.pdf" 10-15 --format png --dpi 300 --output-dir ./review
+pdfwand convert "book.pdf" 10-15 --format png --dpi 300 --output-dir ./review
 # Creates: ./review/page_010.png through page_015.png
 ```
 
@@ -356,7 +356,7 @@ The Claude agent orchestrates the transcription process:
 
 ```bash
 # Get PDF metadata
-info_result = llmpdf2md info "book.pdf"
+info_result = pdfwand info "book.pdf"
 
 # Validate it's scanned
 if not info_result["is_scanned"]:
@@ -375,7 +375,7 @@ stop_detected = False
 
 while not stop_detected:
     # Extract page image (defaults to book.pdf.images/)
-    result = llmpdf2md convert "book.pdf" current_page
+    result = pdfwand convert "book.pdf" current_page
     image_path = result["pages"][0]["image_path"]
 
     # Read image with Claude vision

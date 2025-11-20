@@ -1,4 +1,4 @@
-# llmpdf2md CLI Documentation
+# pdfwand CLI Documentation
 
 Command-line tool for converting scanned PDFs to Markdown using LLM vision capabilities.
 
@@ -22,12 +22,12 @@ The tool requires poppler for PDF processing:
 
 ## Commands
 
-### `llmpdf2md info`
+### `pdfwand info`
 
 Get PDF metadata and determine if it's a scanned PDF.
 
 ```bash
-llmpdf2md info <pdf_path> [--format json|text]
+pdfwand info <pdf_path> [--format json|text]
 ```
 
 **Arguments:**
@@ -39,7 +39,7 @@ llmpdf2md info <pdf_path> [--format json|text]
 **Example - JSON output:**
 
 ```bash
-llmpdf2md info "book.pdf"
+pdfwand info "book.pdf"
 ```
 
 ```json
@@ -61,7 +61,7 @@ llmpdf2md info "book.pdf"
 **Example - Text output:**
 
 ```bash
-llmpdf2md info "book.pdf" --format text
+pdfwand info "book.pdf" --format text
 ```
 
 ```
@@ -92,12 +92,12 @@ This tool is designed for scanned PDFs. Consider using a different approach.
 
 ---
 
-### `llmpdf2md convert`
+### `pdfwand convert`
 
 Extract PDF pages as images for LLM vision processing.
 
 ```bash
-llmpdf2md convert <pdf_path> <page_spec> [options]
+pdfwand convert <pdf_path> <page_spec> [options]
 ```
 
 **Arguments:**
@@ -126,31 +126,31 @@ The `page_spec` argument accepts:
 
 ```bash
 # Extract single page
-llmpdf2md convert "book.pdf" 9
+pdfwand convert "book.pdf" 9
 
 # Extract multiple specific pages
-llmpdf2md convert "book.pdf" 9,10,11
+pdfwand convert "book.pdf" 9,10,11
 
 # Extract page range
-llmpdf2md convert "book.pdf" 9-15
+pdfwand convert "book.pdf" 9-15
 
 # Extract mixed specification
-llmpdf2md convert "book.pdf" 1,3,5-10,20
+pdfwand convert "book.pdf" 1,3,5-10,20
 
 # Extract all pages
-llmpdf2md convert "book.pdf" all
+pdfwand convert "book.pdf" all
 
 # High DPI for complex pages with small text
-llmpdf2md convert "book.pdf" 42 --dpi 300
+pdfwand convert "book.pdf" 42 --dpi 300
 
 # JPEG format for photo-heavy pages
-llmpdf2md convert "book.pdf" 10-20 --format jpeg
+pdfwand convert "book.pdf" 10-20 --format jpeg
 
 # Custom output directory
-llmpdf2md convert "book.pdf" 10-15 --output-dir ./my-images
+pdfwand convert "book.pdf" 10-15 --output-dir ./my-images
 
 # Custom filename prefix
-llmpdf2md convert "book.pdf" 1-5 --prefix chapter1
+pdfwand convert "book.pdf" 1-5 --prefix chapter1
 ```
 
 **Output:**
@@ -209,21 +209,21 @@ This keeps images organized by source PDF.
 ### File Not Found
 
 ```bash
-$ llmpdf2md info "missing.pdf"
+$ pdfwand info "missing.pdf"
 Error: [Errno 2] No such file or directory: 'missing.pdf'
 ```
 
 ### Invalid Page Specification
 
 ```bash
-$ llmpdf2md convert "book.pdf" abc
+$ pdfwand convert "book.pdf" abc
 Error: Invalid page number: abc
 ```
 
 ### Pages Out of Range
 
 ```bash
-$ llmpdf2md convert "book.pdf" 1-500
+$ pdfwand convert "book.pdf" 1-500
 # If PDF only has 250 pages:
 Error: Page range 1-500 exceeds document length (250 pages)
 ```
@@ -257,7 +257,7 @@ All output paths are absolute:
 
 ```bash
 # Input: relative path
-llmpdf2md convert "../book.pdf" 1
+pdfwand convert "../book.pdf" 1
 
 # Output: absolute paths
 {
@@ -281,16 +281,16 @@ This tool is designed to work with Claude Code for iterative transcription:
 
 ```bash
 # 1. Get PDF info
-llmpdf2md info "Pattern Language.pdf"
+pdfwand info "Pattern Language.pdf"
 
 # 2. Extract pages as needed
-llmpdf2md convert "Pattern Language.pdf" 9
+pdfwand convert "Pattern Language.pdf" 9
 
 # 3. Claude Code reads the image and transcribes
 # (using Read tool on the image_path from output)
 
 # 4. Continue with next pages
-llmpdf2md convert "Pattern Language.pdf" 10-15
+pdfwand convert "Pattern Language.pdf" 10-15
 ```
 
 Claude Code orchestrates the loop:
@@ -304,7 +304,7 @@ Claude Code orchestrates the loop:
 ## Version
 
 ```bash
-llmpdf2md --version
+pdfwand --version
 ```
 
 ---

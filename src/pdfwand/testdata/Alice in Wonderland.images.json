@@ -1,5 +1,5 @@
 {
-  "pdf_path": "/Users/me/src/llmpdf2md/src/llmpdf2md/testdata/Alice in Wonderland.pdf",
+  "pdf_path": "/Users/me/src/pdfwand/src/pdfwand/testdata/Alice in Wonderland.pdf",
   "total_images": 63,
   "images": [
     {

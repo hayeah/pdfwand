@@ -6,7 +6,7 @@ import tempfile
 import fitz  # PyMuPDF
 from typer.testing import CliRunner
 
-from llmpdf2md.cli import app
+from pdfwand.cli import app
 
 runner = CliRunner()
 
@@ -15,7 +15,7 @@ def test_version() -> None:
     """Test version command."""
     result = runner.invoke(app, ["--version"])
     assert result.exit_code == 0
-    assert "llmpdf2md version" in result.stdout
+    assert "pdfwand version" in result.stdout
 
 
 def test_info_command() -> None:

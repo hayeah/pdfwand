@@ -6,7 +6,7 @@ from enum import Enum
 
 import fitz  # PyMuPDF
 
-from llmpdf2md.common import JsonMixin
+from pdfwand.common import JsonMixin
 
 
 class DetectionMethod(str, Enum):

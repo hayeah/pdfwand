@@ -8,7 +8,7 @@ import fitz  # PyMuPDF
 import pytest
 from PIL import Image
 
-from llmpdf2md.pdf_convert import (
+from pdfwand.pdf_convert import (
     ConvertResult,
     PageImage,
     PageSpecParser,

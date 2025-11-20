@@ -3,7 +3,7 @@
 import json
 from dataclasses import dataclass
 
-from llmpdf2md.common import JsonMixin
+from pdfwand.common import JsonMixin
 
 
 @dataclass

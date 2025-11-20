@@ -7,7 +7,7 @@ from pathlib import Path
 import fitz  # PyMuPDF
 import pytest
 
-from llmpdf2md.pdf_info import (
+from pdfwand.pdf_info import (
     DetectionMethod,
     PageDimensions,
     PdfInfo,

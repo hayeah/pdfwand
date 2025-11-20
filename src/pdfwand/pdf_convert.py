@@ -8,7 +8,7 @@ from pathlib import Path
 import fitz  # PyMuPDF
 from PIL import Image
 
-from llmpdf2md.common import JsonMixin
+from pdfwand.common import JsonMixin
 
 
 @dataclass
