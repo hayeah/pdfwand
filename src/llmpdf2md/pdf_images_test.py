@@ -1,5 +1,6 @@
 """Tests for pdf_images module."""
 
+import json
 import os
 from pathlib import Path
 
@@ -181,3 +182,45 @@ class TestPdfImages_Factory:
         assert isinstance(result, PdfImagesInfo)
         assert os.path.isabs(result.pdf_path)
         assert result.total_images == 63
+
+
+class TestGoldenOutput:
+    """Tests comparing output against golden fixtures."""
+
+    def test_alice_images_golden(self, alice_pdf):
+        """Test that Alice in Wonderland images match golden fixture."""
+        golden_path = Path(__file__).parent / "testdata" / "Alice in Wonderland.images.json"
+        if not golden_path.exists():
+            pytest.skip(f"Golden fixture not found: {golden_path}")
+
+        # Load golden output
+        with open(golden_path) as f:
+            golden_data = json.load(f)
+
+        # Get current output
+        result = pdf_images(alice_pdf)
+        current_data = result.to_dict()
+
+        # Compare total_images
+        assert current_data["total_images"] == golden_data["total_images"]
+
+        # Compare each image
+        assert len(current_data["images"]) == len(golden_data["images"])
+
+        for i, (current_img, golden_img) in enumerate(zip(current_data["images"], golden_data["images"])):
+            # Update the pdf_path to match (since it's absolute and will vary)
+            golden_data["pdf_path"] = current_data["pdf_path"]
+
+            # Compare all fields except pdf_path
+            assert current_img["page"] == golden_img["page"], f"Image {i}: page mismatch"
+            assert current_img["num"] == golden_img["num"], f"Image {i}: num mismatch"
+            assert current_img["width"] == golden_img["width"], f"Image {i}: width mismatch"
+            assert current_img["height"] == golden_img["height"], f"Image {i}: height mismatch"
+            assert current_img["colorspace"] == golden_img["colorspace"], f"Image {i}: colorspace mismatch"
+            assert current_img["comp"] == golden_img["comp"], f"Image {i}: comp mismatch"
+            assert current_img["bpc"] == golden_img["bpc"], f"Image {i}: bpc mismatch"
+            assert current_img["encoding"] == golden_img["encoding"], f"Image {i}: encoding mismatch"
+            assert current_img["xref"] == golden_img["xref"], f"Image {i}: xref mismatch"
+            assert current_img["x_ppi"] == golden_img["x_ppi"], f"Image {i}: x_ppi mismatch"
+            assert current_img["y_ppi"] == golden_img["y_ppi"], f"Image {i}: y_ppi mismatch"
+            assert current_img["size"] == golden_img["size"], f"Image {i}: size mismatch"
