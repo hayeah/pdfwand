@@ -12,7 +12,7 @@ from llmpdf2md.pdf_info import (
     PageDimensions,
     PdfInfo,
     PdfInfoExtractor,
-    get_pdf_info,
+    pdf_info,
 )
 
 
@@ -51,22 +51,22 @@ class TestPdfInfoExtractor:
     def test_detect_scanned_pdf(self, scanned_pdf):
         """Test detection of scanned PDF."""
         with PdfInfoExtractor(scanned_pdf) as extractor:
-            info = extractor.extract_info()
+            result = extractor.info()
 
-        assert info.is_scanned is True
-        assert info.has_text_layer is False
-        assert info.text_coverage_percent == 0.0
-        assert info.detection_method == DetectionMethod.NO_TEXT_FOUND
+        assert result.is_scanned is True
+        assert result.has_text_layer is False
+        assert result.text_coverage_percent == 0.0
+        assert result.detection_method == DetectionMethod.NO_TEXT_FOUND
 
     def test_detect_text_pdf(self, text_pdf):
         """Test detection of PDF with text."""
         with PdfInfoExtractor(text_pdf) as extractor:
-            info = extractor.extract_info()
+            result = extractor.info()
 
-        assert info.is_scanned is False
-        assert info.has_text_layer is True
-        assert info.text_coverage_percent > 50.0
-        assert info.detection_method == DetectionMethod.HAS_TEXT_LAYER
+        assert result.is_scanned is False
+        assert result.has_text_layer is True
+        assert result.text_coverage_percent > 50.0
+        assert result.detection_method == DetectionMethod.HAS_TEXT_LAYER
 
     def test_absolute_path_conversion(self, scanned_pdf):
         """Test that relative paths are converted to absolute."""
@@ -77,27 +77,27 @@ class TestPdfInfoExtractor:
         try:
             os.chdir(os.path.dirname(scanned_pdf))
             with PdfInfoExtractor(rel_path) as extractor:
-                info = extractor.extract_info()
+                result = extractor.info()
 
-            assert os.path.isabs(info.path)
+            assert os.path.isabs(result.path)
         finally:
             os.chdir(cwd)
 
     def test_page_dimensions(self, scanned_pdf):
         """Test page dimension extraction."""
         with PdfInfoExtractor(scanned_pdf) as extractor:
-            info = extractor.extract_info()
+            result = extractor.info()
 
-        assert info.page_dimensions.width == 612.0
-        assert info.page_dimensions.height == 792.0
-        assert info.page_dimensions.unit == "points"
+        assert result.page_dimensions.width == 612.0
+        assert result.page_dimensions.height == 792.0
+        assert result.page_dimensions.unit == "points"
 
     def test_context_manager_required(self, scanned_pdf):
         """Test that extractor must be used as context manager."""
         extractor = PdfInfoExtractor(scanned_pdf)
 
         with pytest.raises(RuntimeError, match="context manager"):
-            extractor.extract_info()
+            extractor.info()
 
     @pytest.mark.parametrize(
         "total_pages,expected_indices",
@@ -112,7 +112,7 @@ class TestPdfInfoExtractor:
     def test_sample_page_indices(self, scanned_pdf, total_pages, expected_indices):
         """Test sample page selection for different document sizes."""
         with PdfInfoExtractor(scanned_pdf) as extractor:
-            indices = extractor._get_sample_page_indices(total_pages)
+            indices = extractor._sample_page_indices(total_pages)
 
         assert indices == expected_indices
 
@@ -168,12 +168,12 @@ class TestPdfInfo:
         assert expected_desc in text
 
 
-class TestGetPdfInfo:
-    """Tests for get_pdf_info factory function."""
+class TestPdfInfo_Factory:
+    """Tests for pdf_info factory function."""
 
     def test_factory_function(self, scanned_pdf):
         """Test factory function."""
-        info = get_pdf_info(scanned_pdf)
+        result = pdf_info(scanned_pdf)
 
-        assert isinstance(info, PdfInfo)
-        assert os.path.isabs(info.path)
+        assert isinstance(result, PdfInfo)
+        assert os.path.isabs(result.path)

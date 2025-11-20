@@ -8,7 +8,7 @@ import typer
 
 from llmpdf2md import __version__
 from llmpdf2md.pdf_convert import convert_pages
-from llmpdf2md.pdf_info import get_pdf_info
+from llmpdf2md.pdf_info import pdf_info
 
 app = typer.Typer(
     name="llmpdf2md",
@@ -51,19 +51,19 @@ def info(
 ) -> None:
     """Get PDF metadata and determine if it's a scanned PDF."""
     try:
-        pdf_info = get_pdf_info(pdf_path)
+        info_result = pdf_info(pdf_path)
 
         if format == "json":
-            output = json.dumps(pdf_info.to_json(), indent=2)
+            output = json.dumps(info_result.to_json(), indent=2)
             typer.echo(output)
         else:
-            typer.echo(pdf_info.to_text())
+            typer.echo(info_result.to_text())
 
         # Warn if not scanned
-        if not pdf_info.is_scanned and pdf_info.text_coverage_percent > 50:
+        if not info_result.is_scanned and info_result.text_coverage_percent > 50:
             typer.echo(
                 f"\nWarning: This PDF appears to have a text layer "
-                f"({pdf_info.text_coverage_percent:.0f}% text coverage).",
+                f"({info_result.text_coverage_percent:.0f}% text coverage).",
                 err=True,
             )
             typer.echo(

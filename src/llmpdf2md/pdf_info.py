@@ -92,7 +92,7 @@ class PdfInfoExtractor:
         if self._doc:
             self._doc.close()
 
-    def extract_info(self) -> PdfInfo:
+    def info(self) -> PdfInfo:
         """Extract PDF information and detect if scanned."""
         if not self._doc:
             raise RuntimeError("PdfInfoExtractor must be used as context manager")
@@ -105,8 +105,8 @@ class PdfInfoExtractor:
         page_dims = PageDimensions(width=rect.width, height=rect.height)
 
         # Sample pages for text detection
-        sample_indices = self._get_sample_page_indices(total_pages)
-        text_coverage, detection_method = self._analyze_text_coverage(sample_indices)
+        sample_indices = self._sample_page_indices(total_pages)
+        text_coverage, detection_method = self._text_coverage(sample_indices)
 
         has_text_layer = text_coverage > 0.0
         is_scanned = text_coverage < 5.0  # Less than 5% text coverage = likely scanned
@@ -121,7 +121,7 @@ class PdfInfoExtractor:
             detection_method=detection_method,
         )
 
-    def _get_sample_page_indices(self, total_pages: int) -> list[int]:
+    def _sample_page_indices(self, total_pages: int) -> list[int]:
         """Get indices of pages to sample (first, middle, last)."""
         if total_pages == 1:
             return [0]
@@ -131,7 +131,7 @@ class PdfInfoExtractor:
             middle = total_pages // 2
             return [0, middle, total_pages - 1]
 
-    def _analyze_text_coverage(self, page_indices: list[int]) -> tuple[float, DetectionMethod]:
+    def _text_coverage(self, page_indices: list[int]) -> tuple[float, DetectionMethod]:
         """
         Analyze text coverage on sample pages.
 
@@ -168,7 +168,7 @@ class PdfInfoExtractor:
             return coverage_percent, DetectionMethod.HAS_TEXT_LAYER
 
 
-def get_pdf_info(pdf_path: str) -> PdfInfo:
+def pdf_info(pdf_path: str) -> PdfInfo:
     """
     Factory function to get PDF information.
 
@@ -179,4 +179,4 @@ def get_pdf_info(pdf_path: str) -> PdfInfo:
         PdfInfo object with metadata and scanned detection
     """
     with PdfInfoExtractor(pdf_path) as extractor:
-        return extractor.extract_info()
+        return extractor.info()
