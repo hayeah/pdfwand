@@ -1,0 +1,169 @@
+"""PDF outline/TOC writing functionality."""
+
+import json
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import fitz  # PyMuPDF
+
+from pdfwand.common import JsonMixin
+
+
+@dataclass
+class OutlineEntry(JsonMixin):
+    """A single entry in the PDF outline/TOC."""
+
+    title: str
+    page: int | None = None  # Content page number (uses offset)
+    pdf_page: int | None = None  # Explicit PDF page (1-indexed, overrides offset)
+    children: list["OutlineEntry"] = field(default_factory=list)
+
+    def resolve_page(self, offset: int) -> int:
+        """
+        Resolve to actual PDF page number (1-indexed).
+
+        If pdf_page is set, use it directly.
+        Otherwise, apply offset to content page number.
+        """
+        if self.pdf_page is not None:
+            return self.pdf_page
+        if self.page is not None:
+            return self.page + offset
+        raise ValueError(f"Entry '{self.title}' has neither 'page' nor 'pdf_page'")
+
+
+@dataclass
+class OutlineSpec(JsonMixin):
+    """Specification for a PDF outline/TOC."""
+
+    entries: list[OutlineEntry] = field(default_factory=list)
+    page_offset: int = 0  # Added to 'page' values to get PDF page number
+    title: str | None = None  # Optional document title
+
+
+def parse_outline_json(json_path: str) -> OutlineSpec:
+    """
+    Parse outline specification from JSON file.
+
+    Args:
+        json_path: Path to JSON file
+
+    Returns:
+        OutlineSpec object
+    """
+    with open(json_path) as f:
+        data = json.load(f)
+
+    return _parse_outline_spec(data)
+
+
+def _parse_outline_spec(data: dict) -> OutlineSpec:
+    """Parse outline spec from dict."""
+    entries = [_parse_entry(e) for e in data.get("entries", [])]
+    return OutlineSpec(
+        entries=entries,
+        page_offset=data.get("page_offset", 0),
+        title=data.get("title"),
+    )
+
+
+def _parse_entry(data: dict) -> OutlineEntry:
+    """Recursively parse an outline entry."""
+    children = [_parse_entry(c) for c in data.get("children", [])]
+    return OutlineEntry(
+        title=data["title"],
+        page=data.get("page"),
+        pdf_page=data.get("pdf_page"),
+        children=children,
+    )
+
+
+def _flatten_entries(
+    entries: list[OutlineEntry],
+    offset: int,
+    level: int = 1,
+) -> list[list]:
+    """
+    Flatten hierarchical entries to PyMuPDF TOC format.
+
+    PyMuPDF expects: [[level, title, page], ...]
+    where level is 1-based depth and page is 1-indexed.
+    """
+    result = []
+    for entry in entries:
+        pdf_page = entry.resolve_page(offset)
+        result.append([level, entry.title, pdf_page])
+        if entry.children:
+            result.extend(_flatten_entries(entry.children, offset, level + 1))
+    return result
+
+
+@dataclass
+class OutlineResult(JsonMixin):
+    """Result of writing an outline to a PDF."""
+
+    input_path: str
+    output_path: str
+    entries_added: int
+
+
+def write_outline(
+    pdf_path: str,
+    outline_spec: OutlineSpec,
+    output_path: str | None = None,
+) -> OutlineResult:
+    """
+    Write outline/TOC to a PDF file.
+
+    Args:
+        pdf_path: Path to input PDF
+        outline_spec: Outline specification
+        output_path: Path for output PDF (default: <input>.toc.pdf)
+
+    Returns:
+        OutlineResult with paths and count
+    """
+    pdf_path = os.path.abspath(pdf_path)
+
+    # Default output path
+    if output_path is None:
+        stem = Path(pdf_path).stem
+        parent = Path(pdf_path).parent
+        output_path = str(parent / f"{stem}.toc.pdf")
+    else:
+        output_path = os.path.abspath(output_path)
+
+    # Build TOC in PyMuPDF format
+    toc = _flatten_entries(outline_spec.entries, outline_spec.page_offset)
+
+    # Write to PDF
+    with fitz.open(pdf_path) as doc:
+        doc.set_toc(toc)
+        doc.save(output_path)
+
+    return OutlineResult(
+        input_path=pdf_path,
+        output_path=output_path,
+        entries_added=len(toc),
+    )
+
+
+def write_outline_from_json(
+    pdf_path: str,
+    json_path: str,
+    output_path: str | None = None,
+) -> OutlineResult:
+    """
+    Write outline to PDF from JSON specification file.
+
+    Args:
+        pdf_path: Path to input PDF
+        json_path: Path to JSON outline specification
+        output_path: Path for output PDF (default: <input>.toc.pdf)
+
+    Returns:
+        OutlineResult with paths and count
+    """
+    spec = parse_outline_json(json_path)
+    return write_outline(pdf_path, spec, output_path)

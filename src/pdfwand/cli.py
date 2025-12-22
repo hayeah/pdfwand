@@ -9,6 +9,7 @@ from pdfwand import __version__
 from pdfwand.pdf_convert import convert_pages
 from pdfwand.pdf_images import pdf_images
 from pdfwand.pdf_info import pdf_info
+from pdfwand.pdf_outline import write_outline_from_json as create_toc_from_json
 from pdfwand.pdf_text import pdf_text
 
 app = typer.Typer(
@@ -168,6 +169,32 @@ def text(
             for page in result.pages:
                 typer.echo(page.text)
 
+    except ValueError as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(code=1)
+    except Exception as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(code=1)
+
+
+@app.command("create-toc")
+def create_toc(
+    pdf_path: Annotated[str, typer.Argument(help="Path to the PDF file")],
+    toc_json: Annotated[str, typer.Argument(help="Path to TOC JSON specification file")],
+    output: Annotated[
+        str | None,
+        typer.Option("--output", "-o", help="Output PDF path (default: <input>.toc.pdf)"),
+    ] = None,
+) -> None:
+    """Add table of contents (bookmarks/outline) to a PDF."""
+    try:
+        result = create_toc_from_json(pdf_path, toc_json, output)
+        output_json = result.to_json(indent=2)
+        typer.echo(output_json)
+
+    except FileNotFoundError as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(code=1)
     except ValueError as e:
         typer.echo(f"Error: {e}", err=True)
         raise typer.Exit(code=1)
