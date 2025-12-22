@@ -1,5 +1,65 @@
 Scanned PDF to markdown agent
 
+* Example user prompt and strict workflow
+
+  * Example prompt:
+
+    ```text
+    start from page 9, transcribe the chapter
+
+    /Users/me/Downloads/example.pdf
+    ```
+
+  * DO NOT guess how many PDF pages you need to view. View page, transcribe, view next page, transcribe next page, etc.
+
+  * Pseudo-code for the agent (follow strictly):
+
+    1. Parse the user’s starting page `P_start` and any natural-language stopping hint.
+    2. Decide an initial output filename using the naming rule below.
+    3. As soon as you know the starting page and filename, run a single command of the form:
+
+       ```bash
+       cat << 'EOF' > "<output-file>"
+       # (start file with a short heading or context, if appropriate)
+       EOF
+       ```
+
+       This should happen **before** any OCR so that the file exists quickly.
+    4. For `page = P_start, P_start + 1, ...` do:
+
+       a. Use `pdfwand convert` (or equivalent) to extract **only that page**.  
+       b. Run OCR on the page image.  
+       c. Convert that single page to markdown, respecting all rules in this document.  
+       d. **Append** the page’s markdown directly to the output file using:
+
+          ```bash
+          cat << 'EOF' >> "<output-file>"
+          ...page markdown here...
+          EOF
+          ```
+
+          - Do **not** rebuild the whole file each time.  
+          - Do **not** hold back multiple pages—write each page as soon as it is ready.
+          - Do **not** guess how many pages you need. Actually read the page to decide.
+       e. After writing the page, immediately check headings and layout to decide whether the chapter/section has ended.
+          - If end-of-section is detected, **stop**; do not read or request more pages.
+          - Otherwise, continue with the next page in the sequence.
+    5. During this loop:
+       * **DO NOT ECHO** the full page transcription or full file contents into chat unless the user explicitly asks.  
+       * It is acceptable to send very short status updates (e.g. “wrote page 18 to file”), but keep content minimal.
+
+* Output file naming
+
+  * Name the output file using:
+
+    ```text
+    <page-start>__<section-subtitle>.md
+    ```
+
+    * `page-start` is the page number where you start transcribing.
+    * `section-subtitle` is a short, kebab-case summary of the chapter or section starting on `P_start` (e.g. `summary-of-the-language`).  
+    * Put the file in an appropriate sandbox or output directory as directed by the user.
+
 * Goal
 
   * Take a scanned PDF and produce a reasonable markdown text facsimile.
@@ -81,22 +141,6 @@ Scanned PDF to markdown agent
   * Possible optimization:
 
     * Use a binary-search-like strategy over pages to locate the approximate end of a chapter, then refine around that point.
-
-* Example user prompt
-
-  * A prompt might look like:
-
-    ```text
-    start from page 9, transcribe the chapter
-
-    /Users/me/Downloads/A Pattern Language Towns, Buildings, Construction (Cess Center for Environmental) (Christopher Alexander, Sara Ishikawa etc.) (Z-Library).pdf
-    ```
-
-  * The agent should then:
-
-    * Identify which chapter begins around page 9.
-    * Incrementally write transcribed markdown to an output file as it processes each page.
-    * Stop when it reaches the end of that chapter or another natural stopping point.
 
 * Using pdfwand to extract images
 

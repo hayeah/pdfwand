@@ -9,6 +9,7 @@ from pdfwand import __version__
 from pdfwand.pdf_convert import convert_pages
 from pdfwand.pdf_images import pdf_images
 from pdfwand.pdf_info import pdf_info
+from pdfwand.pdf_text import pdf_text
 
 app = typer.Typer(
     name="pdfwand",
@@ -134,6 +135,38 @@ def convert(
                 err=True,
             )
             sys.exit(1)
+
+    except ValueError as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(code=1)
+    except Exception as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def text(
+    pdf_path: Annotated[str, typer.Argument(help="Path to the PDF file")],
+    page_spec: Annotated[
+        str,
+        typer.Argument(help='Page specification (e.g., "1", "1,3,5", "1-5", "all")'),
+    ] = "all",
+    format: Annotated[
+        str,
+        typer.Option("--format", help="Output format (text or json)"),
+    ] = "text",
+) -> None:
+    """Extract text from a PDF."""
+    try:
+        result = pdf_text(pdf_path, page_spec)
+
+        if format == "json":
+            output = result.to_json(indent=2)
+            typer.echo(output)
+        else:
+            # Plain text output: concatenate all page text
+            for page in result.pages:
+                typer.echo(page.text)
 
     except ValueError as e:
         typer.echo(f"Error: {e}", err=True)
