@@ -112,6 +112,7 @@ def write_outline(
     pdf_path: str,
     outline_spec: OutlineSpec,
     output_path: str | None = None,
+    backup: bool = True,
 ) -> OutlineResult:
     """
     Write outline/TOC to a PDF file.
@@ -119,18 +120,25 @@ def write_outline(
     Args:
         pdf_path: Path to input PDF
         outline_spec: Outline specification
-        output_path: Path for output PDF (default: <input>.toc.pdf)
+        output_path: Path for output PDF (default: replaces input file)
+        backup: If True and output_path is None, create backup at <input>.backup.pdf
 
     Returns:
         OutlineResult with paths and count
     """
+    import shutil
+
     pdf_path = os.path.abspath(pdf_path)
 
-    # Default output path
+    # Default output path: replace input file
     if output_path is None:
-        stem = Path(pdf_path).stem
-        parent = Path(pdf_path).parent
-        output_path = str(parent / f"{stem}.toc.pdf")
+        # Create backup if requested
+        if backup:
+            stem = Path(pdf_path).stem
+            parent = Path(pdf_path).parent
+            backup_path = str(parent / f"{stem}.backup.pdf")
+            shutil.copy2(pdf_path, backup_path)
+        output_path = pdf_path
     else:
         output_path = os.path.abspath(output_path)
 
@@ -153,6 +161,7 @@ def write_outline_from_json(
     pdf_path: str,
     json_path: str,
     output_path: str | None = None,
+    backup: bool = True,
 ) -> OutlineResult:
     """
     Write outline to PDF from JSON specification file.
@@ -160,10 +169,11 @@ def write_outline_from_json(
     Args:
         pdf_path: Path to input PDF
         json_path: Path to JSON outline specification
-        output_path: Path for output PDF (default: <input>.toc.pdf)
+        output_path: Path for output PDF (default: replaces input file)
+        backup: If True and output_path is None, create backup at <input>.backup.pdf
 
     Returns:
         OutlineResult with paths and count
     """
     spec = parse_outline_json(json_path)
-    return write_outline(pdf_path, spec, output_path)
+    return write_outline(pdf_path, spec, output_path, backup)

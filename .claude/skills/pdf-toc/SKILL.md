@@ -10,11 +10,11 @@ Add a table of contents (bookmarks/outline) to a PDF file by reading existing TO
 ## File Conventions
 
 Given an input file `book.pdf`:
-- `book.pdf` - input PDF (preserved, never modified)
+- `book.backup.pdf` - backup of original PDF (created before modification)
+- `book.pdf` - output PDF with bookmarks (original file is modified in place)
 - `book.toc.json` - TOC specification (created during workflow)
-- `book.toc.pdf` - output PDF with bookmarks
 
-**Important**: Do NOT replace or overwrite the original PDF. Always output to `<name>.toc.pdf`.
+**Important**: The `create-toc` command automatically creates a backup before modifying the original PDF. Use `--no-backup` to disable.
 
 ## Workflow
 
@@ -62,10 +62,10 @@ Key points:
 pdfwand create-toc "book.pdf" "book.toc.json"
 ```
 
-Output will be `book.toc.pdf`.
+This modifies `book.pdf` in place and creates `book.backup.pdf` automatically.
 
 ### 7. Verify
 
 ```bash
-uv run python3 -c "import fitz; doc = fitz.open('book.toc.pdf'); print(doc.get_toc())"
+uv run python3 -c "import fitz; doc = fitz.open('book.pdf'); print(doc.get_toc())"
 ```

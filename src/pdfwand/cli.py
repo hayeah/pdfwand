@@ -183,12 +183,16 @@ def create_toc(
     toc_json: Annotated[str, typer.Argument(help="Path to TOC JSON specification file")],
     output: Annotated[
         str | None,
-        typer.Option("--output", "-o", help="Output PDF path (default: <input>.toc.pdf)"),
+        typer.Option("--output", "-o", help="Output PDF path (default: replaces input file)"),
     ] = None,
+    backup: Annotated[
+        bool,
+        typer.Option("--backup/--no-backup", help="Create backup at <input>.backup.pdf (only when -o not specified)"),
+    ] = True,
 ) -> None:
     """Add table of contents (bookmarks/outline) to a PDF."""
     try:
-        result = create_toc_from_json(pdf_path, toc_json, output)
+        result = create_toc_from_json(pdf_path, toc_json, output, backup)
         output_json = result.to_json(indent=2)
         typer.echo(output_json)
 
