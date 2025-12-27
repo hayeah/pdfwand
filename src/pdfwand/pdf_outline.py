@@ -177,3 +177,68 @@ def write_outline_from_json(
     """
     spec = parse_outline_json(json_path)
     return write_outline(pdf_path, spec, output_path, backup)
+
+
+def _build_hierarchy(toc: list[list]) -> list[OutlineEntry]:
+    """
+    Build hierarchical OutlineEntry list from flat PyMuPDF TOC.
+
+    PyMuPDF TOC format: [[level, title, page], ...]
+    """
+    if not toc:
+        return []
+
+    result: list[OutlineEntry] = []
+    stack: list[tuple[int, OutlineEntry]] = []  # (level, entry)
+
+    for level, title, page in toc:
+        entry = OutlineEntry(title=title, pdf_page=page)
+
+        # Pop stack until we find parent level
+        while stack and stack[-1][0] >= level:
+            stack.pop()
+
+        if stack:
+            # Add as child of parent
+            stack[-1][1].children.append(entry)
+        else:
+            # Top-level entry
+            result.append(entry)
+
+        stack.append((level, entry))
+
+    return result
+
+
+@dataclass
+class ReadOutlineResult(JsonMixin):
+    """Result of reading an outline from a PDF."""
+
+    path: str
+    total_entries: int
+    outline: OutlineSpec
+
+
+def read_outline(pdf_path: str) -> ReadOutlineResult:
+    """
+    Read the existing outline/TOC from a PDF file.
+
+    Args:
+        pdf_path: Path to PDF file
+
+    Returns:
+        ReadOutlineResult with the outline specification
+    """
+    abs_path = os.path.abspath(pdf_path)
+
+    with fitz.open(abs_path) as doc:
+        toc = doc.get_toc()
+
+    entries = _build_hierarchy(toc)
+    spec = OutlineSpec(entries=entries, page_offset=0)
+
+    return ReadOutlineResult(
+        path=abs_path,
+        total_entries=len(toc),
+        outline=spec,
+    )

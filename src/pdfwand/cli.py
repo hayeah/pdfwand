@@ -11,7 +11,7 @@ from pdfwand.pdf_convert import convert_pages
 from pdfwand.pdf_images import pdf_images
 from pdfwand.pdf_info import pdf_info
 from pdfwand.pdf_metadata import pdf_metadata, write_metadata as write_pdf_metadata
-from pdfwand.pdf_outline import write_outline_from_json as create_toc_from_json
+from pdfwand.pdf_outline import read_outline, write_outline_from_json
 
 app = typer.Typer(
     name="pdfwand",
@@ -109,6 +109,20 @@ def metadata(
 
 
 @app.command()
+def toc(
+    pdf_path: Annotated[str, typer.Argument(help="Path to the PDF file")],
+) -> None:
+    """Get PDF table of contents (bookmarks/outline) as JSON."""
+    try:
+        result = read_outline(pdf_path)
+        output = result.to_json(indent=2)
+        typer.echo(output)
+    except Exception as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(code=1)
+
+
+@app.command()
 def convert(
     pdf_path: Annotated[str, typer.Argument(help="Path to the PDF file")],
     page_spec: Annotated[
@@ -164,8 +178,8 @@ def convert(
         raise typer.Exit(code=1)
 
 
-@app.command("create-toc")
-def create_toc(
+@write_app.command("toc")
+def write_toc(
     pdf_path: Annotated[str, typer.Argument(help="Path to the PDF file")],
     toc_json: Annotated[str, typer.Argument(help="Path to TOC JSON specification file")],
     output: Annotated[
@@ -177,9 +191,9 @@ def create_toc(
         typer.Option("--backup/--no-backup", help="Create backup at <input>.backup.pdf (only when -o not specified)"),
     ] = True,
 ) -> None:
-    """Add table of contents (bookmarks/outline) to a PDF."""
+    """Add table of contents (bookmarks/outline) to a PDF from JSON specification."""
     try:
-        result = create_toc_from_json(pdf_path, toc_json, output, backup)
+        result = write_outline_from_json(pdf_path, toc_json, output, backup)
         output_json = result.to_json(indent=2)
         typer.echo(output_json)
 

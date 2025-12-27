@@ -33,7 +33,8 @@ Page spec: `1`, `1,3,5`, `1-5`, `all`
 
 **Source:** `pdf_outline.py`, `pdf_metadata.py`
 
-- `pdfwand create-toc <pdf> <toc.json> [-o output.pdf]` — Add bookmarks/outline from JSON spec
+- `pdfwand toc <pdf>` — Get existing TOC/outline as JSON
+- `pdfwand write toc <pdf> <toc.json> [-o output.pdf]` — Add bookmarks/outline from JSON spec
 - `pdfwand write metadata <pdf> <metadata.json> [--backup]` — Write metadata from JSON
 
 TOC JSON format:

@@ -59,7 +59,7 @@ Key points:
 ### 6. Generate PDF with TOC
 
 ```bash
-pdfwand create-toc "book.pdf" "book.toc.json"
+pdfwand write toc "book.pdf" "book.toc.json"
 ```
 
 This modifies `book.pdf` in place and creates `book.backup.pdf` automatically.
@@ -67,5 +67,7 @@ This modifies `book.pdf` in place and creates `book.backup.pdf` automatically.
 ### 7. Verify
 
 ```bash
-uv run python3 -c "import fitz; doc = fitz.open('book.pdf'); print(doc.get_toc())"
+pdfwand toc "book.pdf"
 ```
+
+This outputs the TOC as JSON, which can be used to verify the structure.
