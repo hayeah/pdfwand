@@ -31,9 +31,10 @@ Page spec: `1`, `1,3,5`, `1-5`, `all`
 
 ### PDF Modification
 
-**Source:** `pdf_outline.py`
+**Source:** `pdf_outline.py`, `pdf_metadata.py`
 
 - `pdfwand create-toc <pdf> <toc.json> [-o output.pdf]` — Add bookmarks/outline from JSON spec
+- `pdfwand write metadata <pdf> <metadata.json> [--backup]` — Write metadata from JSON
 
 TOC JSON format:
 ```json
@@ -46,6 +47,19 @@ TOC JSON format:
 ```
 - `page` + `page_offset` = actual PDF page
 - Use `pdf_page` to specify absolute page number
+
+Metadata JSON format:
+```json
+{
+  "title": "Book Title",
+  "author": "Author Name",
+  "subject": "Subject",
+  "keywords": "keyword1, keyword2",
+  "creator": "Creator app",
+  "producer": "Producer app"
+}
+```
+All fields are optional.
 
 ---
 

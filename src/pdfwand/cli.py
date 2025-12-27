@@ -1,5 +1,6 @@
 """CLI interface for pdfwand."""
 
+import json
 import sys
 from typing import Annotated
 
@@ -9,7 +10,7 @@ from pdfwand import __version__
 from pdfwand.pdf_convert import convert_pages
 from pdfwand.pdf_images import pdf_images
 from pdfwand.pdf_info import pdf_info
-from pdfwand.pdf_metadata import pdf_metadata
+from pdfwand.pdf_metadata import pdf_metadata, write_metadata as write_pdf_metadata
 from pdfwand.pdf_outline import write_outline_from_json as create_toc_from_json
 
 app = typer.Typer(
@@ -17,6 +18,10 @@ app = typer.Typer(
     help="Convert PDFs to Markdown using LLMs",
     add_completion=False,
 )
+
+# Subcommand group for write operations
+write_app = typer.Typer(help="Write/modify PDF properties")
+app.add_typer(write_app, name="write")
 
 
 def version_callback(value: bool) -> None:
@@ -183,6 +188,31 @@ def create_toc(
         raise typer.Exit(code=1)
     except ValueError as e:
         typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(code=1)
+    except Exception as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(code=1)
+
+
+@write_app.command("metadata")
+def write_metadata(
+    pdf_path: Annotated[str, typer.Argument(help="Path to the PDF file")],
+    metadata_json: Annotated[str, typer.Argument(help="Path to metadata JSON file")],
+    backup: Annotated[
+        bool,
+        typer.Option("--backup/--no-backup", help="Create backup before modifying"),
+    ] = False,
+) -> None:
+    """Write metadata to a PDF file from a JSON specification."""
+    try:
+        result = write_pdf_metadata(pdf_path, metadata_json, backup)
+        output = result.to_json(indent=2)
+        typer.echo(output)
+    except FileNotFoundError as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(code=1)
+    except json.JSONDecodeError as e:
+        typer.echo(f"Error: Invalid JSON - {e}", err=True)
         raise typer.Exit(code=1)
     except Exception as e:
         typer.echo(f"Error: {e}", err=True)
