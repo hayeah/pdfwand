@@ -127,11 +127,13 @@ def write_outline(
         OutlineResult with paths and count
     """
     import shutil
+    import tempfile
 
     pdf_path = os.path.abspath(pdf_path)
+    replacing_original = output_path is None
 
     # Default output path: replace input file
-    if output_path is None:
+    if replacing_original:
         # Create backup if requested
         if backup:
             stem = Path(pdf_path).stem
@@ -146,9 +148,19 @@ def write_outline(
     toc = _flatten_entries(outline_spec.entries, outline_spec.page_offset)
 
     # Write to PDF
+    # PyMuPDF can't do incremental saves with TOC changes, so when replacing
+    # the original file, save to a temp file first then move it
     with fitz.open(pdf_path) as doc:
         doc.set_toc(toc)
-        doc.save(output_path)
+        if replacing_original:
+            with tempfile.NamedTemporaryFile(
+                delete=False, suffix=".pdf", dir=Path(pdf_path).parent
+            ) as tmp:
+                tmp_path = tmp.name
+            doc.save(tmp_path)
+            shutil.move(tmp_path, output_path)
+        else:
+            doc.save(output_path)
 
     return OutlineResult(
         input_path=pdf_path,
