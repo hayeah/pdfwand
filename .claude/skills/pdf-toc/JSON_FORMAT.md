@@ -35,6 +35,7 @@
 | `page` | int | No* | Content page number (uses offset) |
 | `pdf_page` | int | No* | Explicit PDF page number (1-indexed, ignores offset) |
 | `children` | array | No | Nested entries for subsections |
+| `offset_after` | int | No | Additional pages to add to offset after this entry (default: 0) |
 
 *Either `page` or `pdf_page` must be provided.
 
@@ -42,7 +43,18 @@
 
 For each entry:
 1. If `pdf_page` is set, use it directly
-2. Otherwise, calculate: `pdf_page = page + page_offset`
+2. Otherwise, calculate: `pdf_page = page + cumulative_offset`
+
+The cumulative offset starts at `page_offset` and increases as entries with `offset_after` are processed.
+
+### Cumulative Offset
+
+The offset accumulates as the TOC is processed sequentially:
+1. Start with `cumulative_offset = page_offset`
+2. For each entry, resolve page using current cumulative offset
+3. After processing entry (and its children), add `offset_after` to cumulative offset
+
+This handles books with illustration inserts or other unnumbered pages that appear between chapters.
 
 ## Example
 

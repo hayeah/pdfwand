@@ -18,6 +18,7 @@ class OutlineEntry(JsonMixin):
     page: int | None = None  # Content page number (uses offset)
     pdf_page: int | None = None  # Explicit PDF page (1-indexed, overrides offset)
     children: list["OutlineEntry"] = field(default_factory=list)
+    offset_after: int = 0  # Additional offset to add after this entry (e.g., illustration inserts)
 
     def resolve_page(self, offset: int) -> int:
         """
@@ -76,6 +77,7 @@ def _parse_entry(data: dict) -> OutlineEntry:
         page=data.get("page"),
         pdf_page=data.get("pdf_page"),
         children=children,
+        offset_after=data.get("offset_after", 0),
     )
 
 
@@ -83,20 +85,29 @@ def _flatten_entries(
     entries: list[OutlineEntry],
     offset: int,
     level: int = 1,
-) -> list[list]:
+) -> tuple[list[list], int]:
     """
     Flatten hierarchical entries to PyMuPDF TOC format.
 
     PyMuPDF expects: [[level, title, page], ...]
     where level is 1-based depth and page is 1-indexed.
+
+    Returns:
+        Tuple of (flattened TOC list, final cumulative offset)
     """
     result = []
+    cumulative_offset = offset
     for entry in entries:
-        pdf_page = entry.resolve_page(offset)
+        pdf_page = entry.resolve_page(cumulative_offset)
         result.append([level, entry.title, pdf_page])
         if entry.children:
-            result.extend(_flatten_entries(entry.children, offset, level + 1))
-    return result
+            child_result, cumulative_offset = _flatten_entries(
+                entry.children, cumulative_offset, level + 1
+            )
+            result.extend(child_result)
+        # Add offset_after for this entry (e.g., illustration inserts)
+        cumulative_offset += entry.offset_after
+    return result, cumulative_offset
 
 
 @dataclass
@@ -145,7 +156,7 @@ def write_outline(
         output_path = os.path.abspath(output_path)
 
     # Build TOC in PyMuPDF format
-    toc = _flatten_entries(outline_spec.entries, outline_spec.page_offset)
+    toc, _ = _flatten_entries(outline_spec.entries, outline_spec.page_offset)
 
     # Write to PDF
     # PyMuPDF can't do incremental saves with TOC changes, so when replacing

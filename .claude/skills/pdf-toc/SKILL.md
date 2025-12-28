@@ -71,3 +71,39 @@ pdfwand toc "book.pdf"
 ```
 
 This outputs the TOC as JSON, which can be used to verify the structure.
+
+## Adjusting for Illustration Inserts (Optional)
+
+Some books have unnumbered illustration pages inserted between chapters. These cause later TOC entries to point to wrong pages. **Only adjust if the user reports inaccurate bookmarks.**
+
+### Symptoms
+
+User reports: "Chapter X bookmark goes to the wrong page" or "later chapters are off by N pages"
+
+### Diagnosis
+
+1. Check a reported chapter's actual PDF page vs. expected:
+   ```bash
+   pdfwand convert "book.pdf" <expected-page> --dpi 150
+   ```
+2. If the content shown doesn't match, illustration inserts shifted the pages
+
+### Fix with `offset_after`
+
+Add `offset_after` to entries that precede illustration inserts:
+
+```json
+{"title": "Chapter 1", "page": 1, "offset_after": 6},
+{"title": "Chapter 2", "page": 50},
+```
+
+This adds 6 to the cumulative offset after Chapter 1, so Chapter 2 and all following entries are shifted by 6 additional pages.
+
+### Finding Insert Locations
+
+1. Identify which chapter bookmark is first to be wrong
+2. The inserts are between the previous chapter and this one
+3. Calculate: `offset_after = actual_pdf_page - expected_pdf_page`
+4. Add `offset_after` to the entry **before** the affected chapter
+
+Multiple insert locations require multiple `offset_after` values on different entries.
