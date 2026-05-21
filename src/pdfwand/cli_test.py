@@ -1,6 +1,7 @@
 """Tests for CLI interface."""
 
 import os
+from pathlib import Path
 import tempfile
 
 import fitz  # PyMuPDF
@@ -53,3 +54,26 @@ def test_convert_command() -> None:
                 assert "pages" in result.stdout
         finally:
             os.unlink(f.name)
+
+
+def test_cat_command_concatenates_without_added_newlines(tmp_path: Path) -> None:
+    """Test cat command writes file contents exactly in order."""
+    first = tmp_path / "first.md"
+    second = tmp_path / "second.md"
+    first.write_text("Paragraph starts", encoding="utf-8")
+    second.write_text(" and continues.\n\nNext paragraph.\n", encoding="utf-8")
+
+    result = runner.invoke(app, ["cat", str(first), str(second)])
+
+    assert result.exit_code == 0
+    assert result.stdout == "Paragraph starts and continues.\n\nNext paragraph.\n"
+
+
+def test_cat_command_reports_missing_file(tmp_path: Path) -> None:
+    """Test cat command exits non-zero for a missing file."""
+    missing = tmp_path / "missing.md"
+
+    result = runner.invoke(app, ["cat", str(missing)])
+
+    assert result.exit_code == 1
+    assert "Error:" in result.stderr

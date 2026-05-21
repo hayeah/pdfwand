@@ -27,9 +27,9 @@ Move or create all artifacts inside `bookRoot`:
 - Backup PDF: `<bookRoot>/<original-name>.backup.pdf`
 - Metadata JSON: `<bookRoot>/<original-name>.meta.json`
 - TOC JSON: `<bookRoot>/<original-name>.toc.json`
-- Page images: `<bookRoot>/images/<chapter-slug>/page_###.png`
-- Markdown output: `<bookRoot>/<index> - <file-safe-title>.md`
-- Long-chapter chunks: `<bookRoot>/<index> - <file-safe-title>__<chunkNumber>.md`
+- Page images: `<bookRoot>/pdf2md/images/page_###.png`
+- Markdown output: `<bookRoot>/pdf2md/<index> - <file-safe-title>.md`
+- Long-chapter chunks: `<bookRoot>/pdf2md/<index> - <file-safe-title>__<startPage>-<endPage>.md`
 
 If the repo has an `outputs/` convention and the user wants repo-local output, use:
 
@@ -72,7 +72,7 @@ For a requested chapter or section:
 Filename format:
 
 ```text
-<bookRoot>/<index> - <file-safe-title>.md
+<bookRoot>/pdf2md/<index> - <file-safe-title>.md
 ```
 
 Examples:
@@ -89,7 +89,7 @@ Use a stable numeric index from the TOC order. Keep titles readable; remove or r
 Use `pdfwand convert` to dump page images for the range being converted:
 
 ```bash
-pdfwand convert "<bookRoot>/Title - Author.pdf" 13-17 --dpi 180 --output-dir "<bookRoot>/images/prologue"
+pdfwand convert "<bookRoot>/Title - Author.pdf" 13-17 --dpi 180 --output-dir "<bookRoot>/pdf2md/images"
 ```
 
 If the PDF has a reliable text layer, use it to draft the Markdown, but still spot-check the extracted page images for:
@@ -110,14 +110,14 @@ If a section is longer than about 10 pages:
 - Write those pages in one pass to:
 
 ```text
-<bookRoot>/<index> - <file-safe-title>__<chunkNumber>.md
+<bookRoot>/pdf2md/<index> - <file-safe-title>__<startPage>-<endPage>.md
 ```
 
-Use two-digit chunk numbers when useful:
+Use the inclusive PDF page range for each chunk:
 
 ```text
-04 - Mind in Motion__01.md
-04 - Mind in Motion__02.md
+04 - Mind in Motion__18-27.md
+04 - Mind in Motion__28-37.md
 ```
 
 Continue until the section is complete.
@@ -126,21 +126,16 @@ Continue until the section is complete.
 
 After chunking, concatenate chunk files into the final chapter file without adding extra newlines between chunks. This lets a paragraph continue across a chunk boundary. If a chunk should start a new paragraph, make that newline explicit at the start of the chunk.
 
-Use a small Python concat script or one-off command:
+Use `pdfwand cat`:
 
 ```bash
-uv run python - <<'PY'
-from pathlib import Path
-
-out = Path("04 - Mind in Motion.md")
-chunks = sorted(Path(".").glob("04 - Mind in Motion__*.md"))
-with out.open("w", encoding="utf-8") as dst:
-    for chunk in chunks:
-        dst.write(chunk.read_text(encoding="utf-8"))
-PY
+pdfwand cat \
+  "04 - Mind in Motion__18-27.md" \
+  "04 - Mind in Motion__28-37.md" \
+  > "04 - Mind in Motion.md"
 ```
 
-Do not use plain `cat` when chunk boundaries may split paragraphs.
+Pass chunks in numeric page order. Do not use plain `cat` when chunk boundaries may split paragraphs unless you have verified it preserves the exact desired behavior in the current shell.
 
 ## Markdown Rules
 

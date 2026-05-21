@@ -9,9 +9,31 @@ Clean up and set proper metadata for a PDF file by reading existing content and 
 
 ## File Conventions
 
-Given an input file `book.pdf`:
-- `book.meta.json` - proposed metadata (created for review)
-- `book.backup.pdf` - backup of original PDF (created before modification)
+Given an input PDF:
+
+```text
+/path/to/Title - Author.pdf
+```
+
+Use a sibling folder named from the original book label as `bookRoot`:
+
+```text
+/path/to/Original Book Label/
+```
+
+Keep the normalized PDF and backup beside `bookRoot`, and put sidecars inside `bookRoot`:
+
+- `/path/to/Title - Author.pdf` - normalized PDF
+- `/path/to/Original Book Label.backup.pdf` - backup of the original PDF
+- `/path/to/Original Book Label/meta.json` - proposed metadata
+
+Example:
+
+```text
+/Users/me/Downloads/Mind Children - Hans Moravec.pdf
+/Users/me/Downloads/Mind Children by Hans Moravec.backup.pdf
+/Users/me/Downloads/Mind Children by Hans Moravec/meta.json
+```
 
 ## Workflow
 
@@ -68,7 +90,7 @@ If the PDF content is unclear, parse the filename. Common patterns:
 
 ### 5. Create Metadata JSON
 
-Create `<input>.meta.json` with the proposed metadata:
+Create `<bookRoot>/meta.json` with the proposed metadata:
 
 ```json
 {
@@ -104,7 +126,7 @@ Write this metadata? (Will create backup first)
 After user confirmation:
 
 ```bash
-pdfwand write metadata "book.pdf" "book.meta.json" --backup
+pdfwand write metadata "book.pdf" "<bookRoot>/meta.json" --backup
 ```
 
 ### 8. Verify
@@ -132,7 +154,7 @@ User provides: `Metallurgy in Antiquity (Robert James Forbes).pdf`
 1. Check current metadata - likely empty or has scan software info
 2. Extract pages 1-4, view title page
 3. Confirm: Title = "Metallurgy in Antiquity", Author = "Robert James Forbes"
-4. Create `Metallurgy in Antiquity (Robert James Forbes).meta.json`
+4. Create `Metallurgy in Antiquity (Robert James Forbes)/meta.json`
 5. Confirm with user
 6. Write with `--backup`
 7. Verify the changes

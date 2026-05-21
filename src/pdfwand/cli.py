@@ -122,6 +122,26 @@ def toc(
         raise typer.Exit(code=1)
 
 
+@app.command("cat")
+def cat_files(
+    files: Annotated[
+        list[str],
+        typer.Argument(help="Text files to concatenate to stdout without added separators"),
+    ],
+) -> None:
+    """Concatenate text files to stdout without adding newlines."""
+    try:
+        for file_path in files:
+            with open(file_path, encoding="utf-8") as f:
+                sys.stdout.write(f.read())
+    except FileNotFoundError as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(code=1)
+    except OSError as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(code=1)
+
+
 @app.command()
 def convert(
     pdf_path: Annotated[str, typer.Argument(help="Path to the PDF file")],

@@ -9,12 +9,33 @@ Add a table of contents (bookmarks/outline) to a PDF file by reading existing TO
 
 ## File Conventions
 
-Given an input file `book.pdf`:
-- `book.backup.pdf` - backup of original PDF (created before modification)
-- `book.pdf` - output PDF with bookmarks (original file is modified in place)
-- `book.toc.json` - TOC specification (created during workflow)
+Given an input PDF:
 
-**Important**: The `create-toc` command automatically creates a backup before modifying the original PDF. Use `--no-backup` to disable.
+```text
+/path/to/Title - Author.pdf
+```
+
+Use a sibling folder named from the original book label as `bookRoot`:
+
+```text
+/path/to/Original Book Label/
+```
+
+Keep the normalized PDF and backup beside `bookRoot`, and put sidecars inside `bookRoot`:
+
+- `/path/to/Title - Author.pdf` - normalized PDF with bookmarks
+- `/path/to/Original Book Label.backup.pdf` - backup of original PDF
+- `/path/to/Original Book Label/toc.json` - TOC specification
+
+Example:
+
+```text
+/Users/me/Downloads/Mind Children - Hans Moravec.pdf
+/Users/me/Downloads/Mind Children by Hans Moravec.backup.pdf
+/Users/me/Downloads/Mind Children by Hans Moravec/toc.json
+```
+
+**Important**: `pdfwand write toc` automatically creates a backup before modifying the original PDF unless `--no-backup` is passed. If a metadata-normalization backup already exists and points to the original file, use `--no-backup` for the TOC write so the original backup is not overwritten.
 
 ## Workflow
 
@@ -47,7 +68,7 @@ Example: If Chapter 1 (page 1) is on PDF page 9, then `offset = 8`.
 
 ### 5. Create TOC JSON
 
-Create `<input>.toc.json` following the format in [JSON_FORMAT.md](JSON_FORMAT.md).
+Create `<bookRoot>/toc.json` following the format in [JSON_FORMAT.md](JSON_FORMAT.md).
 
 Key points:
 - Use `page_offset` for the global offset
@@ -59,10 +80,10 @@ Key points:
 ### 6. Generate PDF with TOC
 
 ```bash
-pdfwand write toc "book.pdf" "book.toc.json"
+pdfwand write toc "book.pdf" "<bookRoot>/toc.json"
 ```
 
-This modifies `book.pdf` in place and creates `book.backup.pdf` automatically.
+This modifies `book.pdf` in place and creates `book.backup.pdf` automatically unless `--no-backup` is used.
 
 ### 7. Verify
 
